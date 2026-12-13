@@ -1,0 +1,9 @@
+# never pushed: private launch kit and page source
+page/
+launch/
+.env*
+__pycache__/
+*.pyc
+# run summaries in tests/outputs/*.md are public; videos and job folders are not
+tests/outputs/*
+!tests/outputs/*.md

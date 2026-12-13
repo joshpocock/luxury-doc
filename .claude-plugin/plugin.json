@@ -1,0 +1,8 @@
+{
+  "name": "luxury-doc",
+  "description": "Edit your own talking-head video in the dark, gold, documentary look of premium YouTube edits, planned line by line, built on your computer.",
+  "version": "1.1.0",
+  "author": {"name": "Josh Pocock"},
+  "license": "MIT",
+  "keywords": ["video", "editing", "documentary", "talking-head", "hyperframes"]
+}

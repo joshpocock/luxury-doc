@@ -1,0 +1,5 @@
+{
+  "name": "luxury-doc",
+  "owner": {"name": "Josh Pocock"},
+  "plugins": [{"name": "luxury-doc", "source": "./", "description": "Your talking-head video, edited in the luxury documentary look, with a plan you approve first."}]
+}
