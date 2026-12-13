@@ -24,8 +24,11 @@ The one word: the word people need to remember gets the only big camera move on 
 2 frames before it into the close crop and a fast push to 1.5 times (half the move in about 0.12 s),
 held up to 2.6 s. Every other shot drifts 3%. The line holding the word stays on your face.
 
-Vertical (9:16, `size` [1080, 1920]): the app window stacks above you instead of covering you, so the cuts
-between your wide frame and the closer crop keep going under it.
+Vertical (9:16, `size` [1080, 1920]): windows, lists and the serif second voice sit in a panel across the top
+(`panel`, 0.38 of the frame) with a gold line under it, and your footage moves down (`drop`, 0.21) and stays sharp
+and full width below, so the cuts between your wide frame and the closer crop keep going under it. Text in the
+panel starts below the top 13% of the frame, where phone apps put their own buttons. Number and stage graphics stay
+full screen. `"split": "off"` brings back the landscape behaviour.
 
 ## The menu (one per spoken line)
 

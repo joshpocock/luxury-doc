@@ -141,6 +141,7 @@ words, or edit `JOB/settings.json`:
 - **The closer crop.** `punch` 1.15 if you filmed close, up to 1.4 for a 4K medium shot. `hero_push`
   sets the one big push (1.5 by default; 1.25 if you filmed close).
 - **Edges.** `edges` `dark` (the look) darkens the edges of your footage; `off` keeps your frame exactly as filmed.
+- **Vertical.** `split` `auto` (on for 9:16), `on` or `off`. When on, windows, lists and the serif line sit in a panel across the top (`panel`, share of the frame, 0.38) and your footage moves down by `drop` (0.21) and stays sharp below it.
 - **Which side the text goes.** `face_x` says where your face is (0 left, 1 right). The text goes on
   the other side, never over your face.
 - **Music.** `music` points at a track you have the right to use. Without one you get a plain

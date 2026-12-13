@@ -18,7 +18,7 @@ A real run of this skill on a 40 second take (draft quality, nothing touched up)
 - Near-black stages lit by one glow, chrome numbers that count up and land on the last syllable, glass cards with lit icons, framed app windows that type.
 - An optional illustrated twin of you, made from your own photos with any image tool, moved in 2.5D.
 - Silence by default, a music bed that drops out before the big reveal, a few low booms, mastered to -14 LUFS.
-- Vertical Reels and Shorts too: set `size` to `[1080, 1920]` and the app window stacks above you instead of covering you. `"edges": "off"` keeps your frame exactly as filmed.
+- Vertical Reels and Shorts too: set `size` to `[1080, 1920]` and app windows, lists and the serif second voice sit in a panel across the top with a gold line under it, while your footage moves down and stays sharp and full width below. Nothing of you is blurred or covered. `"edges": "off"` keeps your frame exactly as filmed.
 - A scorecard that measures the finished video against the look, and says "not measured" where it cannot.
 - Your own app screenshots in the window graphic (`JOB/screens/line7.png`), and an export for your own editor: the graphics with a see-through background (ProRes 4444), the serif lines as an `.srt`, and the grade as a `.cube` LUT.
 

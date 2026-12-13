@@ -32,6 +32,9 @@ DEFAULTS = {
     "key": "auto",              # the one word people need to remember: auto, a word you choose, or off
     "hero_push": 1.5,           # the biggest camera push of the video, saved for that one word
     "edges": "dark",            # dark (the look's darker edges on your footage) or off (your frame exactly as filmed)
+    "split": "auto",            # vertical video: windows and text stack in a panel above you (auto = on for 9:16), or off
+    "panel": 0.38,              # split: panel height, share of the frame
+    "drop": 0.21,               # split: how far your footage moves down while the panel is up, share of the frame
 }
 
 

@@ -364,3 +364,16 @@ class VerticalTest(unittest.TestCase):
         w, p = make_plan({"3": "window"}, size=[1080, 1920], fps=30)
         win = next(x for x in p["lines"] if x["n"] == 3)
         self.assertTrue(any(sh["start"] < win["end"] and sh["end"] > win["start"] for sh in p["shots"]))
+
+    def test_window_builds_in_a_panel_above_you_in_9x16(self):
+        st = dict(_common.DEFAULTS, size=[1080, 1920], fps=30)
+        self.assertTrue(build.split_on(st))
+        self.assertFalse(build.split_on(dict(_common.DEFAULTS)))
+        self.assertFalse(build.split_on(dict(st, split="off")))
+        w, p = make_plan({"3": "window", "5": "serif"}, size=[1080, 1920], fps=30)
+        for n, kind in ((3, "window"), (5, "serif")):
+            i, d = next((k, x) for k, x in enumerate(p["lines"]) if x["n"] == n)
+            out = build.device_html(i, d, {}, st, 1080, 1920, 30, 2, (0.05, 0.4), {"screen_%d" % i: "assets/s.jpg"})
+            self.assertIn("split", out.split(">")[0])
+            self.assertIn('class="panel"', out)
+            self.assertNotIn('class="plate"', out)

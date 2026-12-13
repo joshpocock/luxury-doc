@@ -160,10 +160,51 @@ def text_size(n_chars, col_w, col_h, lo=56, hi=96):
     return int(max(lo, min(hi, math.sqrt(0.45 * col_w * col_h / max(1, n_chars * 0.52)))))
 
 
+def split_on(s):
+    """Vertical video: windows and the second voice sit in a panel above you, your footage stays sharp below."""
+    w, h = [int(x) for x in s["size"]]
+    v = str(s.get("split", "auto")).lower()
+    return h > w if v == "auto" else v in ("on", "true", "1", "yes")
+
+
+SPLIT_KINDS = ("window", "serif", "list")
+
+
 def device_html(i, d, p, s, W, H, fps, lead, cols, assets):
     kind, sid = d["device"], "d%d" % i
     a, b = d["start"], d["end"]
-    head = '<div class="dev k-%s" id="%s" data-s="%.4f" data-e="%.4f">' % (kind, sid, a, b)
+    split = split_on(s) and kind in SPLIT_KINDS
+    head = '<div class="dev k-%s%s" id="%s" data-s="%.4f" data-e="%.4f">' % (kind, " split" if split else "", sid, a, b)
+    if split:
+        ph = float(s.get("panel", 0.38)) * H
+        if kind in ("serif", "list"):
+            cw, chh = 0.86 * W, ph - 0.15 * H
+            if kind == "serif":
+                n = sum(len(w["w"]) + 1 for w in d["words"])
+                fs = text_size(n, cw, chh, 64, 110)
+                body = '<div class="glyph">%s</div><div class="line">%s</div>' % (SPARK, chars(d["words"], fps, lead, a))
+            else:
+                items = d["items"]
+                n = max(sum(len(w["w"]) + 1 for w in it) for it in items)
+                fs = int(max(64, min(96, cw / max(1, n * 0.46), chh / (len(items) * 1.3))))
+                body = "".join('<div class="item"><span class="bul" data-a="%.3f">%s</span><span class="line">%s</span></div>'
+                               % (max(a, it[0]["t"] - lead / fps), SPARK, chars(it, fps, lead, a)) for it in items)
+            return head + '<div class="panel"><div class="glow"></div><div class="push"><div class="col pc" style="font-size:%dpx">%s</div></div></div></div>\n' % (fs, body)
+        if assets.get("screen_%d" % i):
+            return (head + '<div class="panel"><div class="glow"></div><div class="push"><div class="win pw">'
+                    '<div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>'
+                    '<div class="wbody"><img class="shot" src="%s"></div></div></div></div></div>\n' % assets["screen_%d" % i])
+        txt = " ".join(w["w"] for w in d["words"]).strip(" ,.")
+        t0 = a + 8 / fps
+        rate = min(1.5 / fps, max(0.5 / fps, (b - a - 1.1) / max(1, len(txt))))
+        sent = t0 + rate * len(txt) + 0.12
+        return (head + '<div class="panel"><div class="glow"></div><div class="push"><div class="win pw">'
+                '<div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>'
+                '<div class="wbody"><div class="main"><div class="mhead"><span class="spark-s">%s</span><i></i></div>'
+                '<div class="ans" data-a="%.3f"><b style="width:82%%"></b><b style="width:64%%"></b></div>'
+                '<div class="input"><span class="spark-s">%s</span><span class="tx">%s</span><span class="caret" data-a="%.3f"></span>'
+                '<span class="send" data-a="%.3f"></span></div></div></div></div></div></div></div>\n'
+                % (SPARK, sent + 0.25, SPARK, typed(txt, t0, rate), sent, sent))
     if kind in ("serif", "list"):
         x0, x1 = cols
         cw, ch = (x1 - x0) * W, 0.62 * H
@@ -360,11 +401,23 @@ html, body { margin: 0; background: #000; }
 #grain { position: absolute; inset: -160px; z-index: 50; opacity: .07; mix-blend-mode: overlay; pointer-events: none;
          background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 .warm-up { position: absolute; left: -9999px; top: 0; }
+.dev.split { z-index: 12; background: transparent; }
+.panel { position: absolute; left: 0; top: 0; width: 100%; height: __PANEL__px; background: var(--stage); overflow: hidden; }
+.panel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+                background: linear-gradient(90deg, rgba(0,0,0,0), var(--accent) 25%, var(--accent-l) 50%, var(--accent) 75%, rgba(0,0,0,0)); }
+.panel .glow { top: 60%; }
+.win.pw { left: 6%; right: 6%; top: __SAFETOP__px; bottom: 7%; }
+.win.pw .bar { height: 40px; }
+.win.pw .wbody { top: 40px; }
+.win.pw .input { height: 150px; font-size: 64px; bottom: 10%; }
+.win.pw .mhead { top: 12%; }
+.win.pw .ans { top: 30%; }
+.col.pc { left: 7%; width: 86%; top: __SAFETOP__px; height: calc(100% - __SAFETOP__px - 4%); }
 """
 
 JS = r"""
 (function () {
-  var F = __FPS__, SHOTS = __SHOTS__, LEAKS = __LEAKS__;
+  var F = __FPS__, SHOTS = __SHOTS__, LEAKS = __LEAKS__, DROP = __DROP__, camZ = 1;
   function cl(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function camEase(p) { return 1 - Math.pow(1 - cl(p, 0, 1), 2.2); }          // half the move done at about 27%
   function outExpo(p) { p = cl(p, 0, 1); return p >= 1 ? 1 : 1 - Math.pow(2, -9 * p); }
@@ -375,7 +428,7 @@ JS = r"""
              timed: [].slice.call(el.querySelectorAll("[data-a]")), push: el.querySelector(".push"), num: el.querySelectorAll(".num"),
              fill: el.querySelector(".ring .fill"), tcam: el.querySelector(".tcam"), dust: [].slice.call(el.querySelectorAll(".dust")),
              blink: el.querySelector(".blink"), spot: el.querySelector(".spot"), cursor: el.querySelector(".cursor"),
-             row: el.querySelector(".row"), data: window.__LD[el.id] || {} };
+             row: el.querySelector(".row"), split: el.classList.contains("split"), data: window.__LD[el.id] || {} };
   });
   function fmt(v, d) {
     var s = v.toFixed(d.dec);
@@ -433,8 +486,11 @@ JS = r"""
     if (sh && cam) {
       var p = (t - sh[0]) / Math.max(0.1, sh[1] - sh[0]);
       if (sh[4] > 0) p = camEase((t - sh[0]) / sh[4]);               // the one big push: fast in, then it holds
-      cam.style.transform = "scale(" + (sh[2] + (sh[3] - sh[2]) * p).toFixed(4) + ")";
+      camZ = sh[2] + (sh[3] - sh[2]) * p;
     }
+    var up = false;
+    for (var u = 0; u < devs.length; u++) if (devs[u].split && t >= devs[u].s - 1e-4 && t < devs[u].e - 1e-4) up = true;
+    if (cam) cam.style.transform = "translateY(" + (up ? DROP : 0) + "px) scale(" + camZ.toFixed(4) + ")";
     for (var j = 0; j < devs.length; j++) {
       var d = devs[j], on = t >= d.s - 1e-4 && t < d.e - 1e-4;
       d.el.style.display = on ? "block" : "none";
@@ -515,9 +571,10 @@ def main():
     for i, d in enumerate(p["lines"]):
         extra = {}
         if d["device"] == "window":
-            name = "plate_%d.jpg" % i
-            make_plate(video, d["start"], edit / "assets" / name, W, H)
-            assets["plate_%d" % i] = "assets/" + name
+            if not split_on(s):
+                name = "plate_%d.jpg" % i
+                make_plate(video, d["start"], edit / "assets" / name, W, H)
+                assets["plate_%d" % i] = "assets/" + name
             for ext in (".png", ".jpg", ".jpeg", ".webp"):
                 shot = job / "screens" / ("line%d%s" % (d["n"], ext))
                 if shot.exists():
@@ -547,9 +604,9 @@ def main():
            .replace("__ACCENTL__", s["accent_light"]).replace("__STAGE__", s["stage"]).replace("__INK__", s["ink"])
            .replace("__GLOW__", hex_rgba(s["accent"], 0.34)).replace("__FX__", "%.0f" % fx).replace("__FY__", "%.0f" % fy)
            .replace("__FXP__", "%.0f" % (float(s["face_x"]) * 100)).replace("__FYP__", "%.0f" % (float(s["face_y"]) * 100))
-           .replace("__SERIFEXT__", exts["serif"]).replace("__SANSEXT__", exts["sans"]).replace("__NUMEXT__", exts["num"]))
+           .replace("__PANEL__", "%.0f" % (float(s.get("panel", 0.38)) * H)).replace("__SAFETOP__", "%.0f" % (0.13 * H)).replace("__SERIFEXT__", exts["serif"]).replace("__SANSEXT__", exts["sans"]).replace("__NUMEXT__", exts["num"]))
     css = css.replace("rgba(186,153,38,.26)", hex_rgba(s["accent"], 0.26))
-    js = JS.replace("__FPS__", str(fps)).replace("__SHOTS__", json.dumps(shots)).replace("__LEAKS__", json.dumps(p["leaks"]))
+    js = JS.replace("__DROP__", "%.0f" % (float(s.get("drop", 0.21)) * H if split_on(s) else 0)).replace("__FPS__", str(fps)).replace("__SHOTS__", json.dumps(shots)).replace("__LEAKS__", json.dumps(p["leaks"]))
     dur = p["duration"]
     page = ("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\" />\n"
             "<meta name=\"viewport\" content=\"width=%d, height=%d\" />\n<title>luxury-doc edit</title>\n<style>%s</style></head>\n<body>\n"
