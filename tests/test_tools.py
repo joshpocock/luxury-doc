@@ -301,10 +301,6 @@ class RepoTest(unittest.TestCase):
         self.assertRegex(_common.HF, r"^hyperframes@\d+\.\d+\.\d+$")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class KeyWordTest(unittest.TestCase):
     """The one word people need to remember gets the biggest camera push of the video."""
     CTA = ("Claude can now edit your videos like Iman Gadzhi. His style is one of the most copied on YouTube. "
@@ -377,3 +373,7 @@ class VerticalTest(unittest.TestCase):
             self.assertIn("split", out.split(">")[0])
             self.assertIn('class="panel"', out)
             self.assertNotIn('class="plate"', out)
+
+
+if __name__ == "__main__":
+    unittest.main()

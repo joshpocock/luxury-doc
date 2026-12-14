@@ -125,7 +125,7 @@ Rendering uses the public HyperFrames package, pinned to one version, through `n
 
 - Use your own face, or a character you made or own. Never another real person, and never another creator's footage, frames or music.
 - Bring your own music file if you want real music, one you have the right to use. Without one, a plain placeholder pad is made on your computer. It is fine for a draft, not for publishing.
-- It does not cut retakes, stutters or dead air. Cut your take first, then give it the clean version.
+- Trim your retakes first: ask Claude to cut them with ffmpeg (no editing app needed), or use any editor you like. The skill does not remove retakes or stutters yet.
 - Long videos take long: a 40 second clip renders in about 1.5 to 7.5 minutes, so a 10 minute video can take an hour or more.
 - The scorecard measures the recipe, not taste. Watch the draft before you post.
 - The fonts are Instrument Serif and Poppins, under the SIL Open Font License. The code is MIT.

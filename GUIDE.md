@@ -173,8 +173,8 @@ Three things, and they are all on you.
 
 Two things it does not do:
 
-- **It does not cut your retakes, stutters or dead air.** Cut your take first in any editor, then
-  give it the clean version.
+- **Trim your retakes first.** Ask Claude to cut them with ffmpeg (no editing app needed), or use
+  any editor you like. The skill does not remove retakes or stutters yet.
 - **Long videos take long.** A 40 second clip renders in about 1.5 to 7.5 minutes depending on how
   busy your computer is, so a 10 minute video can take an hour or more. Try a short clip first.
 
